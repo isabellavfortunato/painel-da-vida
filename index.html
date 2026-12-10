@@ -110,11 +110,12 @@ button{font:inherit;cursor:pointer}
 .imp-acoes span.alerta{color:var(--accent);font-weight:600}
 .importado{color:var(--accent);font-weight:600;font-size:14px}
 .lista{display:grid;grid-template-columns:minmax(0,1fr);max-height:520px;overflow-y:auto;padding-right:6px;border-top:1px solid var(--line)}
-.item{display:grid;grid-template-columns:18px 34px 22px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;min-width:0}
+.item{display:grid;grid-template-columns:18px 24px 20px 1fr auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;min-width:0}
 .item .n{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);text-align:right}
 .item input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;margin:0}
 .item input[type=text]{border:0;border-radius:6px;padding:6px 6px}
-.item.feito input[type=text]{text-decoration:line-through;color:var(--muted)}
+.item textarea.linha-t{border:0;border-radius:6px;padding:6px;min-height:0;height:auto;resize:none;overflow:hidden;line-height:1.35;font:inherit;width:100%;min-width:0;background:transparent;display:block}
+.item.feito input[type=text],.item.feito textarea.linha-t{text-decoration:line-through;color:var(--muted)}
 
 /* 3. Áreas */
 .areas{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
@@ -157,14 +158,14 @@ body.arrastando-algo,body.arrastando-algo *{user-select:none;-webkit-user-select
 .hab-lista.simples{grid-template-columns:minmax(0,1fr)}
 .hab-lista.simples .hab{grid-template-columns:18px 1fr auto}
 .com-sub{min-width:0}
-.sub-bt{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub-bt{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sub-bt:hover,.sub-bt[aria-expanded="true"]{border-color:var(--accent-mid);color:var(--accent)}
 .sub-bt.cheio{color:var(--accent);border-color:var(--accent-mid);font-weight:600}
-.hab .sub-bt,.item .sub-bt{opacity:0;transition:opacity .15s;border:1px solid var(--line);padding:3px 10px;font-size:12px;color:var(--muted)}
+.hab .sub-bt,.item .sub-bt{opacity:0;transition:opacity .15s;border:1px solid var(--line);padding:2px 8px;font-size:12px;color:var(--muted)}
 .hab .sub-bt.cheio,.item .sub-bt.cheio{color:var(--accent);border-color:var(--accent-mid)}
 .hab .sub-bt.cheio,.item .sub-bt.cheio,.hab:hover .sub-bt,.item:hover .sub-bt,.hab:focus-within .sub-bt,.item:focus-within .sub-bt,.sub-bt[aria-expanded="true"]{opacity:1}
 @media (hover:none){.hab .sub-bt,.item .sub-bt{opacity:1}}
-.sub-painel{margin:2px 0 8px 30px;padding-left:12px;border-left:2px solid var(--accent-soft);display:flex;flex-direction:column;gap:2px}
+.sub-painel{margin:2px 0 8px 24px;padding-left:12px;border-left:2px solid var(--accent-soft);display:flex;flex-direction:column;gap:2px}
 .sub{display:grid;grid-template-columns:16px 20px 1fr auto;gap:8px;align-items:center}
 .sub input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
 .sub input[type=text]{border:0;border-radius:6px;padding:5px 6px;font-size:15px;min-width:0;background:transparent}
@@ -500,6 +501,8 @@ function save(id){
 window.addEventListener("beforeunload",e=>{if(pendentes.size){e.preventDefault();e.returnValue=""}});
 
 /* ---------- 1. vida ---------- */
+function linhaAltura(t){if(!t.offsetParent)return;t.style.height="auto";t.style.height=t.scrollHeight+"px"}
+window.addEventListener("resize",()=>document.querySelectorAll("textarea.linha-t").forEach(linhaAltura));
 function autoAltura(t){t.style.height="auto";t.style.height=Math.max(t.scrollHeight+2,120)+"px"}
 function ligarTexto(el,id,campo){
   el.addEventListener("input",()=>{const d=get(id,{});d[campo]=el.value;save(id);autoAltura(el)});
@@ -579,7 +582,7 @@ function comSubtarefas(row,it,docId){
   const wrap=document.createElement("div");wrap.className="com-sub";
   const bt=document.createElement("button");bt.type="button";bt.className="sub-bt";
   const painel=document.createElement("div");painel.className="sub-painel";
-  const contar=()=>{const s=(it.sub||[]).filter(x=>(x.t||"").trim());bt.textContent=s.length?(s.filter(x=>x.f).length+"/"+s.length):"+ subtarefas";bt.classList.toggle("cheio",!!s.length);bt.setAttribute("aria-expanded",subAbertos.has(it)?"true":"false");bt.title=s.length?"Subtarefas concluídas":"Adicionar subtarefas"};
+  const contar=()=>{const s=(it.sub||[]).filter(x=>(x.t||"").trim()),ab=subAbertos.has(it),seta=ab?"▾":"▸";bt.textContent=s.length?(seta+" "+s.filter(x=>x.f).length+"/"+s.length):(ab?"▾":"+");bt.classList.toggle("cheio",!!s.length);bt.setAttribute("aria-expanded",ab?"true":"false");const tt=ab?"Fechar as subtarefas":(s.length?"Abrir as subtarefas":"Adicionar subtarefas");bt.title=tt;bt.setAttribute("aria-label",tt)};
   const desenhar=foco=>{
     painel.hidden=!subAbertos.has(it);painel.innerHTML="";if(painel.hidden)return;
     if(!Array.isArray(it.sub))it.sub=[];
@@ -612,13 +615,15 @@ function renderCem(){
   const box=$("#cem-lista");box.innerHTML="";
   d.itens.forEach((it,i)=>{
     const row=document.createElement("div");row.className="item"+(it.f?" feito":"");
-    row.innerHTML=`<span class="n">${i+1}</span><input type="checkbox" id="c${i}" aria-label="Concluído"><input type="text" id="t${i}" placeholder="Escreva aqui">`;
+    row.innerHTML=`<span class="n">${i+1}</span><input type="checkbox" id="c${i}" aria-label="Concluído"><textarea class="linha-t" rows="1" id="t${i}" placeholder="Escreva aqui"></textarea>`;
     const cb=row.children[1],tx=row.children[2];cb.checked=!!it.f;tx.value=it.t;
     cb.addEventListener("change",()=>{it.f=cb.checked;row.classList.toggle("feito",it.f);save("lista");cardsCem()});
-    tx.addEventListener("input",()=>{it.t=tx.value;save("lista");cardsCem()});
+    tx.addEventListener("input",()=>{tx.value=tx.value.replace(/\n/g," ");it.t=tx.value;save("lista");cardsCem();linhaAltura(tx)});
+    tx.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const p=document.getElementById("t"+(i+1));if(p)p.focus()}});
     const w=comSubtarefas(row,it,"lista");box.appendChild(comAlca(row,w));
   });
   arrastavel(box,(de,para)=>{const d=lista();if(moverNaLista(d.itens,de,para))save("lista");renderCem()});
+  requestAnimationFrame(()=>box.querySelectorAll("textarea.linha-t").forEach(linhaAltura));
   cardsCem();
 }
 function linhasImport(){return $("#imp-texto").value.split(/\r\n|\r|\n|\u000b|\u2028|\u2029/).map(l=>l.replace(/^\s*(?:\d{1,3}\s*[.)\-–—:]\s*|[•●◦▪·*\-–]\s+|\[\s?[xX]?\s?\]\s*)/,"").trim()).filter(Boolean)}
