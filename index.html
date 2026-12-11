@@ -309,11 +309,9 @@ body.arrastando-algo,body.arrastando-algo *{user-select:none;-webkit-user-select
   <section id="cem" hidden>
     <div class="cab">
       <div class="rotulo">Lista</div>
-      <h2>101 coisas para fazer em 101 dias <span class="periodo" id="cem-periodo"></span></h2>
+      <h2>101 coisas para fazer em 2027</h2>
     </div>
     <div class="inicio">
-      <label for="cem-inicio">Data de início</label>
-      <input type="date" id="cem-inicio">
       <button class="btn sec" id="imp-abrir" style="margin-left:auto">Importar lista</button>
     </div>
     <div class="importar" id="imp-painel" hidden>
@@ -514,19 +512,9 @@ ligarTexto($("#vida-texto"),"vida","texto");
 function periodo(){const d=lista();if(!d.inicio)return "";const ini=new Date(d.inicio+"T00:00:00"),fim=new Date(ini);fim.setDate(fim.getDate()+100);return ini.toLocaleDateString("pt-BR")+" a "+fim.toLocaleDateString("pt-BR")}
 function lista(){const d=get("lista",{inicio:"2026-10-19",itens:[]});if(!d.inicio)d.inicio="2026-10-19";while(d.itens.length<101)d.itens.push({t:"",f:false});return d}
 function cardsCem(){
-  const d=lista();$("#cem-periodo").textContent=periodo();
+  const d=lista();
   const escritos=d.itens.filter(i=>i.t.trim()).length, feitos=d.itens.filter(i=>i.f).length;
-  let diaTxt="Defina a data", diaLbl="dia da contagem";
-  if(d.inicio){
-    const ini=new Date(d.inicio+"T00:00:00"), hoje=new Date();hoje.setHours(0,0,0,0);
-    const n=Math.floor((hoje-ini)/86400000)+1;
-    const fim=new Date(ini);fim.setDate(fim.getDate()+100);
-    const fimTxt=fim.toLocaleDateString("pt-BR");
-    if(n<1){diaTxt="0";diaLbl="começa em "+ini.toLocaleDateString("pt-BR")}
-    else if(n>101){diaTxt="101";diaLbl="encerrado em "+fimTxt}
-    else{diaTxt=n+" de 101";diaLbl="termina em "+fimTxt}
-  }
-  $("#cem-cards").innerHTML=`<div class="card"><b>${escritos}</b><span>itens escritos</span></div><div class="card"><b>${feitos}</b><span>itens concluídos</span></div><div class="card"><b>${101-feitos}</b><span>itens a concluir</span></div><div class="card"><b>${diaTxt}</b><span>${diaLbl}</span></div>`;
+  $("#cem-cards").innerHTML=`<div class="card"><b>${escritos}</b><span>itens escritos</span></div><div class="card"><b>${feitos}</b><span>itens concluídos</span></div><div class="card"><b>${101-feitos}</b><span>itens a concluir</span></div>`;
 }
 
 /* ---------- mudar a ordem arrastando pela alça (funciona com dedo e mouse) ---------- */
@@ -611,7 +599,7 @@ function comSubtarefas(row,it,docId){
   return wrap;
 }
 function renderCem(){
-  const d=lista();$("#cem-inicio").value=d.inicio||"";
+  const d=lista();
   const box=$("#cem-lista");box.innerHTML="";
   d.itens.forEach((it,i)=>{
     const row=document.createElement("div");row.className="item"+(it.f?" feito":"");
@@ -640,7 +628,6 @@ $("#imp-ok").addEventListener("click",()=>{
   save("lista");$("#imp-painel").hidden=true;$("#imp-texto").value="";impInfo();renderCem();
   status(novas.length+" itens importados");const aviso=document.createElement("p");aviso.className="importado";aviso.textContent=novas.length+" itens importados para a lista.";$("#cem-lista").before(aviso);setTimeout(()=>aviso.remove(),6000);$("#cem-lista").scrollTop=0;
 });
-$("#cem-inicio").addEventListener("change",e=>{lista().inicio=e.target.value;save("lista");cardsCem()});
 
 /* ---------- 3. áreas ---------- */
 function areas(){const d=get("areas",{itens:[]});while(d.itens.length<10)d.itens.push({nome:"",nota:0});return d}
@@ -976,7 +963,7 @@ function renderDes(){
 $("#des-novo").addEventListener("click",()=>{const d=get("desafios",{itens:[]});const id=Date.now().toString(36);d.itens.unshift({id,titulo:"",texto:""});desAbertos.add(id);save("desafios");renderDes();const el=document.getElementById("dt-"+id);if(el)el.focus()});
 
 /* ---------- início ---------- */
-const SECOES=[["vida","Visão","A vida que eu quero ter"],["cem","Lista","101 coisas para fazer em 101 dias"],["areas","Equilíbrio","Áreas da vida"],["pessoa","Identidade","A pessoa que eu quero ser"],["percebida","Imagem","Como eu quero ser percebida"],["desafios","Compromissos","Desafios comigo mesma"],["diario","Todos os dias","Diário de gratidão"],["perguntas","Reflexão","2 perguntas por dia"]];
+const SECOES=[["vida","Visão","A vida que eu quero ter"],["cem","Lista","101 coisas para fazer em 2027"],["areas","Equilíbrio","Áreas da vida"],["pessoa","Identidade","A pessoa que eu quero ser"],["percebida","Imagem","Como eu quero ser percebida"],["desafios","Compromissos","Desafios comigo mesma"],["diario","Todos os dias","Diário de gratidão"],["perguntas","Reflexão","2 perguntas por dia"]];
 const RENDER={vida:renderVida,cem:renderCem,areas:renderAreas,pessoa:renderPessoa,percebida:renderPercebida,desafios:renderDes,diario:abrirDiario,perguntas:abrirPerguntas};
 function resumo(id){
   if(id==="vida"){const t=(get("vida",{texto:""}).texto||"").trim();return t?`<span class="resumo">${esc(t)}</span>`:`<span class="resumo">Escreva aqui a descrição da vida que você quer ter.</span>`}
@@ -992,7 +979,7 @@ function renderTiles(){
   const box=$("#tiles");box.innerHTML="";
   SECOES.forEach(([id,rot,tit],i)=>{
     const b=document.createElement("button");b.className="tile"+(i===0?" prim":"");
-    b.innerHTML=`<div><div class="rotulo">${rot}</div><div class="t">${tit}${id==="cem"&&periodo()?` <span class="periodo">${periodo()}</span>`:""}</div></div>${resumo(id)}`;
+    b.innerHTML=`<div><div class="rotulo">${rot}</div><div class="t">${tit}</div></div>${resumo(id)}`;
     b.addEventListener("click",()=>abrir(id));box.appendChild(b);
   });
 }
